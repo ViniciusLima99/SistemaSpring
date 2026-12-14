@@ -1,6 +1,6 @@
 .login-form {
     min-height: 100vh;
-    background-image: url('/img/fundo.jpg');
+    background: linear-gradient(135deg, #dff4fb 0%, #a8def0 50%, #6cc4e3 100%);
     background-position: center;
     background-size: cover;
     background-repeat: no-repeat;

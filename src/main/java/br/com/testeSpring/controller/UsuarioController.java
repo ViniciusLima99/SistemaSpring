@@ -1,7 +1,5 @@
 package br.com.testeSpring.controller;
 
-import java.security.NoSuchAlgorithmException;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -14,12 +12,9 @@ import org.springframework.web.servlet.ModelAndView;
 import br.com.testeSpring.model.Pessoa;
 import br.com.testeSpring.model.Usuario;
 import br.com.testeSpring.service.ServiceUsuario;
-import br.com.testeSpring.util.Util;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
-import br.com.testeSpring.Exceptions.CriptoExistException;
 import br.com.testeSpring.Exceptions.EmailExistsException;
-import br.com.testeSpring.Exceptions.ServiceException2;
 
 
 @Controller
@@ -54,9 +49,6 @@ public class UsuarioController {
         } catch (EmailExistsException e) {
             model.addAttribute("emailError", e.getMessage());
             return "Login/cadastro"; 
-        } catch (CriptoExistException e) {
-            model.addAttribute("cryptoError", e.getMessage());
-            return "Login/cadastro"; 
         } catch (IllegalArgumentException e) {
             model.addAttribute("inputError", e.getMessage());
             return "Login/cadastro"; 
@@ -65,7 +57,7 @@ public class UsuarioController {
             return "Login/cadastro"; 
         }
     
-        return "redirect:/login";
+        return "redirect:/";
     }
 
     @GetMapping("/index")
@@ -77,7 +69,7 @@ public class UsuarioController {
     }
 
     @PostMapping("/")
-    public ModelAndView login(@Valid Usuario usuario, BindingResult br, HttpSession session) throws NoSuchAlgorithmException, ServiceException2 {
+    public ModelAndView login(@Valid Usuario usuario, BindingResult br, HttpSession session) {
         ModelAndView mv = new ModelAndView();
     
         if (br.hasErrors()) {
@@ -85,21 +77,22 @@ public class UsuarioController {
             return mv;
         }
     
-        Usuario userLogin = serviceUsuario.loginUser(usuario.getUserN(), Util.md5(usuario.getSenha()));
+        Usuario userLogin = serviceUsuario.autenticar(usuario.getUserN(), usuario.getSenha()).orElse(null);
         if (userLogin == null) {
             br.rejectValue("userN", "error.usuario", "Usuário ou senha incorretos.");
             mv.setViewName("Login/login");
             return mv;
         }
     
-        session.setAttribute("usuarioLogado", userLogin);
-        return index(); 
+        session.setAttribute("usuarioLogado", userLogin.getId());
+        session.setAttribute("usuarioNome", userLogin.getUserN());
+        return new ModelAndView("redirect:/index");
     }
 
     @PostMapping("/logout") 
     public ModelAndView logout(HttpSession session) {
         session.invalidate();
-        return login();
+        return new ModelAndView("redirect:/");
     }
 
 }

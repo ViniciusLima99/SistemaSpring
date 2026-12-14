@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.ModelAndView;
 
+import br.com.testeSpring.Enums.Status;
 import br.com.testeSpring.dao.PessoaDao;
 import br.com.testeSpring.model.Pessoa;
 import jakarta.validation.Valid;
@@ -53,9 +54,12 @@ public class PessoaController {
     public ModelAndView edit(@PathVariable("id") Integer id) {
         ModelAndView mv = new ModelAndView();
         mv.setViewName("pessoas/editar");
-        Pessoa pessoa = pessoaRepositorio.getReferenceById(id);
-        mv.addObject("pessoa", pessoa);
-        return mv;
+        return pessoaRepositorio.findById(id)
+                .map(pessoa -> {
+                    mv.addObject("pessoa", pessoa);
+                    return mv;
+                })
+                .orElseGet(() -> new ModelAndView("redirect:/listaPessoas"));
     }
     @GetMapping("/edit")
     public ModelAndView edit() {
@@ -76,7 +80,7 @@ public class PessoaController {
         return mv;
 
     }
-    @GetMapping("/delete/{id}")
+    @PostMapping("/delete/{id}")
     public String delete(@PathVariable("id") Integer id) {
         pessoaRepositorio.deleteById(id);
         return "redirect:/listaPessoas";
@@ -93,14 +97,14 @@ public class PessoaController {
     public ModelAndView listaAtivos() {
         ModelAndView mv = new ModelAndView();
         mv.setViewName("pessoas/ativos");
-        mv.addObject("ativos", pessoaRepositorio.findByStatusAtivo());
+        mv.addObject("ativos", pessoaRepositorio.findByStatusOrderByNome(Status.ATIVO));
         return mv;
     }
     @GetMapping("/inativos")
     public ModelAndView listaInativos() {
         ModelAndView mv = new ModelAndView();
         mv.setViewName("pessoas/inativos");
-        mv.addObject("inativos", pessoaRepositorio.findByStatusInativo());
+        mv.addObject("inativos", pessoaRepositorio.findByStatusOrderByNome(Status.INATIVO));
         return mv;
     } 
 

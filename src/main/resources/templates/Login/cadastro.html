@@ -42,9 +42,6 @@
                         <div th:if="${#fields.hasErrors('senha')}" class="error">
                             <span class="text-danger" th:errors="*{senha}"></span>
                         </div>
-                        <div th:if="${cryptoError}" class="error">
-                            <span class="text-danger" th:text="${cryptoError}"></span>
-                        </div>
                     </div>
                     <div class="cadastro">
                         <a th:href="@{/}">Já tem cadastro? Faça login aqui.</a>
